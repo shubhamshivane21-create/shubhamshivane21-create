@@ -117,9 +117,9 @@ An Amazon-inspired e-commerce homepage recreated with **HTML and CSS only**.
 
 A web calculator built for Mumbai University students.
 
-- Percentage-to-CGPA conversion
-- Subject-wise marks and credit-based CGPA
-- SGPA calculation and KT detection
+- Percentage ↔ CGPA conversion
+- Subject-wise marks calculation
+- Credit-based CGPA and KT detection
 
 `HTML` `CSS` `JavaScript`
 
@@ -188,8 +188,8 @@ A web calculator built for Mumbai University students.
 <td>
 
 ```text
-AI Agent Development Intern · Surfboard Ventures (via edQuest)
-8 Jun 2026 → 19 Jun 2026 · two weeks
+AI Agent Development Intern
+Surfboard Ventures (via edQuest) · 8 Jun → 19 Jun 2026 · two weeks
 
 WEEK 1 · individual project
   AI Technical News Researcher
