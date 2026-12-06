@@ -132,51 +132,64 @@ def fmt(n):
     return f"{n:,}"
 
 
-def render_stats(stats, cal_info, note, wm=None):
-    tiles = [("repositories", stats["repos"]), ("followers", stats["followers"]),
-             ("stars earned", stats["stars"]), ("forks", stats["forks"])]
-    tiles2 = cal_info
+def render_stats(stats, cal_info, note, wm=None, compact=False):
+    items = [("repositories", stats["repos"]), ("followers", stats["followers"]),
+             ("stars earned", stats["stars"]), ("forks", stats["forks"])] + list(cal_info)
     out = []
-    for row, items, y in ((0, tiles, 58), (1, tiles2, 150)):
-        for i, (label, val) in enumerate(items):
-            x = 24 + i * 214
-            out.append(f'<g class="in" style="animation-delay:{(row*4+i)*.08:.2f}s"><rect x="{x}" y="{y}" width="198" height="78" rx="10" fill="#0f1a2f" stroke="#1e2a44"/>'
-                       f'<text x="{x+16}" y="{y+42}" font-size="30" class="b" style="fill:{"#34d399" if row==0 else "#22d3ee"}">{esc(val)}</text>'
-                       f'<text x="{x+16}" y="{y+63}" font-size="12" class="dim">{esc(label)}</text></g>')
-    return frame(900, 260, "GitHub statistics for Shubham Shivane", f"~/metrics — github.com/{USER}",
+    for i, (label, val) in enumerate(items):
+        if compact:  # 2 columns x 4 rows for phones
+            col, row, x, y = i % 2, i // 2, 24 + (i % 2) * 222, 58 + (i // 2) * 90
+            w = 210
+        else:        # 4 columns x 2 rows
+            col, row, x, y = i % 4, i // 4, 24 + (i % 4) * 214, 58 + (i // 4) * 92
+            w = 198
+        accent = "#34d399" if i < 4 else "#22d3ee"
+        out.append(f'<g class="in" style="animation-delay:{i*.06:.2f}s"><rect x="{x}" y="{y}" width="{w}" height="78" rx="10" fill="#0f1a2f" stroke="#1e2a44"/>'
+                   f'<text x="{x+16}" y="{y+42}" font-size="30" class="b" style="fill:{accent}">{esc(val)}</text>'
+                   f'<text x="{x+16}" y="{y+63}" font-size="13" class="dim">{esc(label)}</text></g>')
+    W, H = (480, 440) if compact else (900, 260)
+    return frame(W, H, "GitHub statistics for Shubham Shivane", f"~/metrics — github.com/{USER}",
                  "\n".join(out), note, wm)
 
 
-def render_languages(langs, note, wm=None):
+def render_languages(langs, note, wm=None, compact=False):
     total = sum(langs.values()) or 1
     items = sorted(langs.items(), key=lambda kv: -kv[1])
     top, rest = items[:6], sum(v for _, v in items[6:])
     if rest:
         top.append(("Other", rest))
+    W = 480 if compact else 900
+    barw = W - 48.0
+    colw = (W - 48 - 20) if compact else 380
     parts, x, rows = [], 24.0, []
-    barw = 852.0
     for i, (name, n) in enumerate(top):
         color = LANG_COLORS.get(name, FALLBACK[i % len(FALLBACK)]) if name != "Other" else "#475569"
         pct = n / total * 100
         w = barw * n / total
         parts.append(f'<rect x="{x:.1f}" y="58" width="{max(w,1):.1f}" height="14" fill="{color}"/>')
-        col, row = i % 2, i // 2
-        lx, ly = 24 + col * 436, 108 + row * 34
+        if compact:
+            lx, ly = 24, 108 + i * 34
+        else:
+            lx, ly = 24 + (i % 2) * 436, 108 + (i // 2) * 34
         rows.append(f'<g class="in" style="animation-delay:{i*.08:.2f}s"><circle cx="{lx+6}" cy="{ly-4}" r="5" fill="{color}"/>'
                     f'<text x="{lx+20}" y="{ly}" font-size="13">{esc(name)}</text>'
-                    f'<text x="{lx+400}" y="{ly}" font-size="13" text-anchor="end" class="g b">{pct:.1f}%</text>'
-                    f'<rect x="{lx+20}" y="{ly+8}" width="380" height="3" rx="1.5" fill="#1e2a44"/>'
-                    f'<rect class="grow" x="{lx+20}" y="{ly+8}" width="{380*n/total:.1f}" height="3" rx="1.5" fill="{color}"/></g>')
+                    f'<text x="{lx+20+colw}" y="{ly}" font-size="13" text-anchor="end" class="g b">{pct:.1f}%</text>'
+                    f'<rect x="{lx+20}" y="{ly+8}" width="{colw}" height="3" rx="1.5" fill="#1e2a44"/>'
+                    f'<rect class="grow" x="{lx+20}" y="{ly+8}" width="{colw*n/total:.1f}" height="3" rx="1.5" fill="{color}"/></g>')
         x += w
     body = (f'<clipPath id="r"><rect x="24" y="58" width="{barw:.0f}" height="14" rx="7"/></clipPath>'
             f'<g clip-path="url(#r)">{"".join(parts)}</g>' + "".join(rows))
-    h = 108 + ((len(top) + 1) // 2) * 34 + 24
-    return frame(900, h, "Top languages across public repositories", "~/languages — by code bytes, own non-fork repos",
+    nrows = len(top) if compact else (len(top) + 1) // 2
+    h = 108 + nrows * 34 + 24
+    return frame(W, h, "Top languages across public repositories", "~/languages — by code bytes, own non-fork repos",
                  body, note, wm)
 
 
-def render_heatmap(days, total, note, wm=None):
+def render_heatmap(days, total, note, wm=None, compact=False):
     days = sorted(days)
+    if compact:  # last 26 weeks so cells stay readable on a phone
+        days = days[-182:]
+        total = sum(n for _, n in days)
     mx = max((n for _, n in days), default=0) or 1
     shades = ["#14213a", "#0e4f45", "#12805f", "#1fb27e", "#34d399"]
 
@@ -196,12 +209,15 @@ def render_heatmap(days, total, note, wm=None):
         if m != last_m and row == 0:
             months.append(f'<text x="{x:.1f}" y="52" font-size="10" class="dim">{m}</text>')
             last_m = m
-    legend = "".join(f'<rect x="{690+i*17}" y="196" width="12" height="12" rx="2.5" fill="{c}"/>' for i, c in enumerate(shades))
-    body = (f'<text x="24" y="226" font-size="12" class="dim">{esc(fmt(total))} contributions in the last year</text>'
-            f'<text x="662" y="206" font-size="10" class="dim" text-anchor="end">less</text>'
-            f'<text x="{690+5*17+4}" y="206" font-size="10" class="dim">more</text>' + legend
+    W = 480 if compact else 900
+    lx0 = W - 24 - 5 * 17 - 34 if compact else 690
+    legend = "".join(f'<rect x="{lx0+i*17}" y="196" width="12" height="12" rx="2.5" fill="{c}"/>' for i, c in enumerate(shades))
+    span = "26 weeks" if compact else "year"
+    body = (f'<text x="24" y="226" font-size="12" class="dim">{esc(fmt(total))} contributions in the last {span}</text>'
+            f'<text x="{lx0-8}" y="206" font-size="10" class="dim" text-anchor="end">less</text>'
+            f'<text x="{lx0+5*17+4}" y="206" font-size="10" class="dim">more</text>' + legend
             + "".join(months) + '<g class="in">' + "".join(cells) + "</g>")
-    return frame(900, 250, "GitHub contribution heatmap", "~/activity — contribution calendar", body, note, wm)
+    return frame(W, 250, "GitHub contribution heatmap", "~/activity — contribution calendar", body, note, wm)
 
 
 def write(name, content):
@@ -210,10 +226,20 @@ def write(name, content):
         f.write(content)
 
 
-def pending_card(name, title, path, h):
-    body = (f'<text x="450" y="{h/2-6}" text-anchor="middle" font-size="15" class="c b">awaiting first sync</text>'
-            f'<text x="450" y="{h/2+18}" text-anchor="middle" font-size="12" class="dim">Actions → "Refresh profile metrics" → Run workflow</text>')
-    write(name, frame(900, h, title, path, body, "no data yet — nothing is estimated"))
+def pending_card(name, title, path, h, w=900):
+    body = (f'<text x="{w/2}" y="{h/2-6}" text-anchor="middle" font-size="15" class="c b">awaiting first sync</text>'
+            f'<text x="{w/2}" y="{h/2+18}" text-anchor="middle" font-size="12" class="dim">Actions → "Refresh profile metrics" → Run workflow</text>')
+    write(name, frame(w, h, title, path, body, "no data yet — nothing is estimated"))
+
+
+def write_all(stats_cards, langs, days_info, note, wm=None):
+    """stats_cards=(stats, cal_info); days_info=(days, total)"""
+    s, ci = stats_cards
+    days, total = days_info
+    for suffix, c in (("", False), ("-mobile", True)):
+        write(f"stats{suffix}.svg", render_stats(s, ci, note, wm, c))
+        write(f"languages{suffix}.svg", render_languages(langs, note, wm, c))
+        write(f"heatmap{suffix}.svg", render_heatmap(days, total, note, wm, c))
 
 
 def main():
@@ -226,6 +252,9 @@ def main():
         pending_card("stats.svg", "GitHub statistics (awaiting first sync)", "~/metrics", 260)
         pending_card("languages.svg", "Top languages (awaiting first sync)", "~/languages", 220)
         pending_card("heatmap.svg", "Contribution heatmap (awaiting first sync)", "~/activity", 250)
+        pending_card("stats-mobile.svg", "GitHub statistics (awaiting first sync)", "~/metrics", 260, 480)
+        pending_card("languages-mobile.svg", "Top languages (awaiting first sync)", "~/languages", 220, 480)
+        pending_card("heatmap-mobile.svg", "Contribution heatmap (awaiting first sync)", "~/activity", 250, 480)
         return 0
     if a.sample:
         OUT = a.sample
@@ -235,11 +264,8 @@ def main():
         l = {"Python": 61000, "TypeScript": 48000, "JavaScript": 22000, "CSS": 17000, "HTML": 14000, "C": 6000}
         start = dt.date.today() - dt.timedelta(days=364)
         d = [((start + dt.timedelta(i)).isoformat(), random.choice([0, 0, 0, 1, 2, 4, 7])) for i in range(365)]
-        wm = "SAMPLE DATA"
-        note = "layout preview only"
-        write("stats.svg", render_stats(s, [("contributions · 12 mo", 214), ("current streak", "4d"), ("longest streak", "19d"), ("active days", 141)], note, wm))
-        write("languages.svg", render_languages(l, note, wm))
-        write("heatmap.svg", render_heatmap(d, 214, note, wm))
+        ci = [("contributions · 12 mo", 214), ("current streak", "4d"), ("longest streak", "19d"), ("active days", 141)]
+        write_all((s, ci), l, (d, 214), "layout preview only", "SAMPLE DATA")
         return 0
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     try:
@@ -256,10 +282,9 @@ def main():
     cur, lng = streaks(days)
     active = sum(1 for _, n in days if n)
     note = f"public data · updated {dt.datetime.now(dt.timezone.utc):%Y-%m-%d} UTC"
-    write("stats.svg", render_stats(stats, [("contributions · 12 mo", fmt(cal["totalContributions"])),
-          ("current streak", f"{cur}d"), ("longest streak", f"{lng}d"), ("active days", active)], note))
-    write("languages.svg", render_languages(langs, note))
-    write("heatmap.svg", render_heatmap(days, cal["totalContributions"], note))
+    ci = [("contributions · 12 mo", fmt(cal["totalContributions"])), ("current streak", f"{cur}d"),
+          ("longest streak", f"{lng}d"), ("active days", active)]
+    write_all((stats, ci), langs, (days, cal["totalContributions"]), note)
     print("ok")
     return 0
 

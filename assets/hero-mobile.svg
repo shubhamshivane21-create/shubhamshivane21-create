@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="740" viewBox="0 0 600 740" role="img" aria-label="SHUBHAM.DEV terminal: Shubham Shivane, AI and Data Science student building AI-powered products">
+<title>SHUBHAM.DEV — Shubham Shivane, AI &amp; Data Science Student</title>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace;fill:#c9d6f2}
+.dim{fill:#5b6b8c}.g{fill:#34d399}.c{fill:#22d3ee}.bl{fill:#60a5fa}.b{font-weight:700}
+.in{animation:in .5s ease-out both}@keyframes in{from{opacity:0}}
+.blink{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.orb{animation:orb 6s ease-in-out infinite alternate}@keyframes orb{from{opacity:.35}to{opacity:.7}}
+.dot{animation:dot 2s ease-in-out infinite}@keyframes dot{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+<radialGradient id="o1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".45"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+<radialGradient id="o2"><stop offset="0" stop-color="#34d399" stop-opacity=".4"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+<clipPath id="win"><rect x="10" y="10" width="580" height="720" rx="18"/></clipPath>
+</defs>
+<rect x="10" y="10" width="580" height="720" rx="18" fill="url(#bg)" stroke="#1e2a44" stroke-width="1.5"/>
+<g clip-path="url(#win)">
+<circle class="orb" cx="540" cy="120" r="200" fill="url(#o1)"/><circle class="orb" cx="60" cy="720" r="200" fill="url(#o2)" style="animation-delay:-3s"/>
+<rect x="10" y="10" width="580" height="44" fill="#101a2e"/>
+</g>
+<circle cx="38" cy="32" r="7" fill="#fb7185"/><circle cx="62" cy="32" r="7" fill="#fbbf24"/><circle cx="86" cy="32" r="7" fill="#34d399"/>
+<text x="564" y="38" text-anchor="end" font-size="15" class="g b">SHUBHAM.DEV</text>
+
+<g class="in" style="animation-delay:.2s"><text x="40" y="100" font-size="22"><tspan class="g b">❯</tspan> <tspan class="c">whoami</tspan></text></g>
+<g class="in" style="animation-delay:.7s">
+<text x="40" y="196" font-size="88" class="b" style="fill:#e6edf9;letter-spacing:1px">SHUBHAM</text>
+<text x="40" y="282" font-size="88" class="b" style="fill:#e6edf9;letter-spacing:1px">SHIVANE</text>
+<rect x="42" y="302" width="300" height="5" rx="2.5" fill="url(#ac)"/>
+</g>
+<g class="in" style="animation-delay:1.2s"><text x="40" y="356" font-size="28" class="c b">AI &amp; Data Science Student</text></g>
+<g class="in" style="animation-delay:1.6s">
+<text x="40" y="408" font-size="22"><tspan class="dim">// </tspan>Building AI-powered products.</text>
+<text x="40" y="440" font-size="22"><tspan class="dim">// </tspan>Learning, experimenting and</text>
+<text x="40" y="472" font-size="22"><tspan class="dim">// </tspan>shipping practical solutions.</text>
+</g>
+<g class="in" style="animation-delay:2s">
+<rect x="40" y="506" width="520" height="168" rx="14" fill="#0f1a2f" stroke="#1e2a44"/>
+<circle class="dot" cx="534" cy="532" r="6" fill="#34d399"/>
+<text x="62" y="538" font-size="15" class="dim">status.json</text>
+<text x="62" y="572" font-size="20"><tspan class="dim">degree  </tspan>B.E. AI &amp; DS</text>
+<text x="62" y="602" font-size="20"><tspan class="dim">college </tspan>VCET, Vasai</text>
+<text x="62" y="632" font-size="20"><tspan class="dim">focus   </tspan><tspan class="g">AI agents · voice · web</tspan></text>
+<text x="62" y="660" font-size="20"><tspan class="dim">latest  </tspan>SVARA AI</text>
+</g>
+<g class="in" style="animation-delay:2.5s"><text x="40" y="704" font-size="20"><tspan class="g b">❯</tspan> <tspan class="dim">_</tspan><tspan class="blink g b">█</tspan></text></g>
+</svg>
